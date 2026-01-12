@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Dern-Support System</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+}
+header{
+    background:#1e90ff;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+}
+nav a{
+    color:white;
+    margin-left:20px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* MAIN */
+main{
+    display:flex;
+    justify-content:center;
+    padding:60px 20px;
+}
+.box{
+    display:none;
+    background:white;
+    color:#333;
+    width:100%;
+    max-width:1000px;
+    padding:40px;
+    border-radius:20px;
+}
+.box.active{display:block;}
+h2{text-align:center;margin-bottom:25px;}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:#1abc9c;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+.back{
+    background:#1e90ff;
+    margin-top:20px;
+}
+
+/* LOGIN CARD */
+.login-card{
+    max-width:420px;
+    width:100%;
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    box-shadow:0 25px 40px rgba(0,0,0,.35);
+    color:#333;
+}
+.login-card h2{
+    margin-bottom:25px;
+    text-align:center;
+}
+.role-buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:20px;
+}
+.role-btn{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+.role-btn.active{outline:3px solid #222;}
+.individual{background:#2ecc71;}
+.business{background:#3498db;}
+.staff{background:#2980b9;}
+.admin{background:#f39c12;}
+
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.login-btn{
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#1abc9c,#16a085);
+}
+
+/* DASHBOARD */
+.card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+.card{
+    background:#1e90ff;
+    color:white;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    cursor:pointer;
+    font-weight:bold;
+}
+.card:hover{
+    transform:translateY(-5px);
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:10px;
+}
+th{
+    background:#1e90ff;
+    color:white;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#ddd;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<strong>Dern-Support</strong>
+<nav>
+<a onclick="show('login')">Нэвтрэх</a>
+<a onclick="logout()">Гарах</a>
+</nav>
+</header>
+
+<main>
+
+<!-- LOGIN -->
+<div class="login-card box active" id="login">
+<h2>Системд нэвтрэх</h2>
+
+<div class="role-buttons">
+    <button class="role-btn individual" onclick="setRole('Хувь хүн',this)">👤 Хувь хүн</button>
+    <button class="role-btn business" onclick="setRole('Байгууллага',this)">🏢 Байгууллага</button>
+    <button class="role-btn staff" onclick="setRole('Ажилтан',this)">🛠 Ажилтан</button>
+    <button class="role-btn admin" onclick="setRole('Админ',this)">👑 Админ</button>
+</div>
+
+<input placeholder="Имэйл / Нэр">
+<input type="password" placeholder="Нууц үг">
+
+<button class="login-btn" onclick="login()">Нэвтрэх</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="box" id="dashboard">
+<h2 id="dashTitle"></h2>
+<div class="card-grid" id="dashMenu"></div>
+</div>
+
+<!-- CREATE REQUEST -->
+<div class="box" id="createRequest">
+<h2>Засварын хүсэлт</h2>
+<select id="reqType">
+<option>Software</option>
+<option>Hardware</option>
+</select>
+<textarea placeholder="Асуудлын тайлбар"></textarea>
+<button onclick="submitRequest()">Илгээх</button>
+<button class="back" onclick="show('dashboard')">← Буцах</button>
+</div>
+
+<!-- USER REQUESTS -->
+<div class="box" id="userRequests">
+<h2>Миний хүсэлтүүд</h2>
+<table id="userTable">
+<tr><th>Асуудал</th><th>Төлөв</th></tr>
+</table>
+<button class="back" onclick="show('dashboard')">← Буцах</button>
+</div>
+
+<!-- ADMIN REQUESTS -->
+<div class="box" id="adminRequests">
+<h2>Админ – Ирсэн хүсэлтүүд</h2>
+<table id="adminTable">
+<tr><th>Хэрэглэгч</th><th>Асуудал</th><th>Төлөв</th><th>Action</th></tr>
+</table>
+<button class="back" onclick="show('dashboard')">← Буцах</button>
+</div>
+
+<!-- STAFF JOBS -->
+<div class="box" id="staffJobs">
+<h2>Ажилтанд хуваарилагдсан ажил</h2>
+<table id="staffTable">
+<tr><th>Асуудал</th><th>Төлөв</th><th>Шинэчлэх</th></tr>
+</table>
+<button class="back" onclick="show('dashboard')">← Буцах</button>
+</div>
+
+</main>
+
+<footer>
+📞 9999-9999 | ✉ info@itfix.mn | 📍 Улаанбаатар <br>
+© 2026
+</footer>
+
+<script>
+let role="";
+let requests=[];
+
+function show(id){
+    document.querySelectorAll('.box').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function setRole(r,btn){
+    role=r;
+    document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function login(){
+    if(role===""){
+        alert("Эхлээд хэрэглэгчийн төрөл сонгоно уу!");
+        return;
+    }
+    show("dashboard");
+    document.getElementById("dashTitle").innerText=role+" Dashboard";
+
+    let menu="";
+    if(role==="Хувь хүн"||role==="Байгууллага"){
+        menu=`
+        <div class="card" onclick="show('createRequest')">🛠 Засварын хүсэлт</div>
+        <div class="card" onclick="loadUserRequests()">📋 Миний хүсэлт</div>`;
+    }
+    if(role==="Админ"){
+        menu=`<div class="card" onclick="loadAdmin()">📥 Ирсэн хүсэлт</div>`;
+    }
+    if(role==="Ажилтан"){
+        menu=`<div class="card" onclick="loadStaff()">🧰 Миний ажил</div>`;
+    }
+    document.getElementById("dashMenu").innerHTML=menu;
+}
+
+function submitRequest(){
+    requests.push({user:"Demo",issue:document.getElementById("reqType").value,status:"Хүлээгдэж буй"});
+    alert("Хүсэлт илгээгдлээ");
+    show("dashboard");
+}
+
+function loadUserRequests(){
+    show("userRequests");
+    let t=document.getElementById("userTable");
+    t.innerHTML="<tr><th>Асуудал</th><th>Төлөв</th></tr>";
+    requests.forEach(r=>t.innerHTML+=`<tr><td>${r.issue}</td><td>${r.status}</td></tr>`);
+}
+
+function loadAdmin(){
+    show("adminRequests");
+    let t=document.getElementById("adminTable");
+    t.innerHTML="<tr><th>Хэрэглэгч</th><th>Асуудал</th><th>Төлөв</th><th>Action</th></tr>";
+    requests.forEach((r,i)=>t.innerHTML+=
+    `<tr><td>${r.user}</td><td>${r.issue}</td><td>${r.status}</td>
+    <td><button onclick="assign(${i})">Ажилтанд өгөх</button></td></tr>`);
+}
+
+function assign(i){
+    requests[i].status="Хийгдэж байна";
+    loadAdmin();
+}
+
+function loadStaff(){
+    show("staffJobs");
+    let t=document.getElementById("staffTable");
+    t.innerHTML="<tr><th>Асуудал</th><th>Төлөв</th><th>Шинэчлэх</th></tr>";
+    requests.filter(r=>r.status!=="Хүлээгдэж буй")
+    .forEach((r,i)=>t.innerHTML+=
+    `<tr><td>${r.issue}</td><td>${r.status}</td>
+    <td><button onclick="finish(${i})">Дуусгах</button></td></tr>`);
+}
+
+function finish(i){
+    requests[i].status="Дууссан";
+    loadStaff();
+}
+
+function logout(){role="";show("login");}
+</script>
+
+</body>
+</html>
